@@ -1,3 +1,5 @@
+[![Flutter CI](https://github.com/WTiebebedigha22/Eventra/actions/workflows/flutter-ci.yml/badge.svg?branch=Main)](https://github.com/WTiebebedigha22/Eventra/actions/workflows/flutter-ci.yml)
+
 Eventra: Effortless Event Planning & Booking
 
 Eventra is a modern mobile application built with Flutter, designed to seamlessly connect event planners (vendors) with customers looking to organize or book services for their events. We take the complexity out of event management and service procurement, making planning smooth, fast, and transparent.
