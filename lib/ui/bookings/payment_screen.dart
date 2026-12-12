@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:confetti/confetti.dart';
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -39,19 +42,16 @@ class PaymentScreen extends StatefulWidget {
 class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProviderStateMixin {
   int _selectedMethod = 0;
   bool _isProcessing = false;
-  final _promoController = TextEditingController();
-  double _discount = 0;
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
   final List<_PaymentMethod> _methods = const [
-    _PaymentMethod(icon: Icons.credit_card_rounded, label: 'Credit / Debit Card', subtitle: 'Visa, Mastercard, Verve'),
-    _PaymentMethod(icon: Icons.phone_android_rounded, label: 'Mobile Money', subtitle: 'Pay with mobile wallet'),
-    _PaymentMethod(icon: Icons.account_balance_rounded, label: 'Bank Transfer', subtitle: 'Direct bank transfer'),
+    _PaymentMethod(icon: Icons.credit_card_rounded, label: 'Paystack', subtitle: 'Cards, bank transfer and supported local methods'),
+    _PaymentMethod(icon: Icons.account_balance_rounded, label: 'Flutterwave', subtitle: 'Cards and supported local payment methods'),
   ];
 
   double get _serviceFee => (widget.totalAmount * 0.05);
-  double get _total => widget.totalAmount + _serviceFee - _discount;
+  double get _total => widget.totalAmount + _serviceFee;
   
   final NumberFormat _currencyFormat = NumberFormat.currency(
     symbol: '₦',
@@ -73,108 +73,49 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
 
   @override
   void dispose() {
-    _promoController.dispose();
     _animationController.dispose();
     super.dispose();
   }
 
-  void _applyPromo() {
-    final code = _promoController.text.trim().toUpperCase();
-    if (code == 'EVENTRA10') {
-      setState(() => _discount = widget.totalAmount * 0.1);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('10% discount applied! 🎉'),
-          backgroundColor: Colors.green,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } else if (code == 'WELCOME20') {
-      setState(() => _discount = widget.totalAmount * 0.2);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('20% welcome discount applied! 🎉'),
-          backgroundColor: Colors.green,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Invalid promo code'),
-          backgroundColor: Colors.red,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-    _promoController.clear();
-  }
-
-  String _generateTicketId() {
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    return 'EVT-$timestamp';
-  }
-
   Future<void> _processPayment() async {
+    if (_isProcessing) return;
+    if (FirebaseAuth.instance.currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please sign in before purchasing tickets.')));
+      return;
+    }
     setState(() => _isProcessing = true);
-    
-    await Future.delayed(const Duration(seconds: 2));
-    
-    if (!mounted) return;
-    setState(() => _isProcessing = false);
-    
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      try {
-        final generatedTicketId = _generateTicketId();
-        
-        final bookingData = {
-          'userId': user.uid,
-          'userEmail': user.email,
-          'eventId': widget.eventId,
-          'eventTitle': widget.eventTitle ?? 'Event Booking',
-          'eventDate': widget.eventDate,
-          'venue': widget.venue,
-          'seats': widget.seats ?? ['General Admission x${widget.quantity}'],
-          'quantity': widget.quantity,
-          'subtotal': widget.totalAmount,
-          'serviceFee': _serviceFee,
-          'discount': _discount,
-          'total': _total,
-          'paymentMethod': _methods[_selectedMethod].label,
-          'status': 'confirmed',
-          'createdAt': FieldValue.serverTimestamp(),
-          'ticketId': generatedTicketId,
-        };
-        
-        await FirebaseFirestore.instance.collection('bookings').add(bookingData);
-        
-        if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => PaymentSuccessScreen(
-                eventTitle: widget.eventTitle ?? 'Event Booking',
-                seats: widget.seats ?? ['General Admission x${widget.quantity}'],
-                total: _total,
-                ticketId: generatedTicketId,
-                eventDate: widget.eventDate,
-                venue: widget.venue,
-              ),
-            ),
-          );
-        }
-      } catch (e) {
-        print('Error saving booking: $e');
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Error processing payment: $e'),
-              backgroundColor: Colors.red,
-            ),
-          );
-        }
-      }
+    try {
+      final gateway = _selectedMethod == 0 ? 'paystack' : 'flutterwave';
+      final response = await FirebaseFunctions.instance.httpsCallable('createTicketCheckout').call({
+        'eventId': widget.eventId, 'quantity': widget.quantity, 'gateway': gateway,
+      });
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final bookingId = data['bookingId'] as String;
+      final checkoutUrl = Uri.parse(data['checkoutUrl'] as String);
+      if (!checkoutUrl.hasScheme || checkoutUrl.host.isEmpty) throw StateError('Invalid payment checkout URL.');
+      final launched = await launchUrl(checkoutUrl, mode: LaunchMode.externalApplication);
+      if (!launched) throw StateError('Unable to open the secure payment page.');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Complete payment with the provider. Your ticket appears after payment verification.')));
+      final paidSnapshot = await FirebaseFirestore.instance.collection('bookings').doc(bookingId).snapshots()
+          .firstWhere((snapshot) => snapshot.exists && snapshot.data()?['paymentStatus'] == 'paid' && snapshot.data()?['ticketId'] is String)
+          .timeout(const Duration(minutes: 15));
+      final booking = paidSnapshot.data()!;
+      if (!mounted) return;
+      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PaymentSuccessScreen(
+        eventTitle: widget.eventTitle ?? 'Event Booking',
+        seats: widget.seats ?? ['General Admission x${widget.quantity}'],
+        total: (booking['total'] as num).toDouble(),
+        ticketId: booking['ticketId'] as String, eventDate: widget.eventDate, venue: widget.venue,
+      )));
+    } on TimeoutException {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payment is not confirmed yet. Check My Tickets before attempting another purchase.')));
+    } on FirebaseFunctionsException catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message ?? 'Unable to start checkout.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Checkout could not be completed: $error')));
+    } finally {
+      if (mounted) setState(() => _isProcessing = false);
     }
   }
 
@@ -203,8 +144,6 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _buildOrderSummary(),
-                    const SizedBox(height: 20),
-                    _buildPromoSection(),
                     const SizedBox(height: 20),
                     Text('Payment Method', style: AppTextStyles.headlineSmall),
                     const SizedBox(height: 12),
@@ -293,10 +232,6 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
           _PriceRow(label: 'Subtotal', value: widget.totalAmount),
           const SizedBox(height: 8),
           _PriceRow(label: 'Service Fee (5%)', value: _serviceFee),
-          if (_discount > 0) ...[
-            const SizedBox(height: 8),
-            _PriceRow(label: 'Promo Discount', value: -_discount, isDiscount: true),
-          ],
           const Divider(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -315,55 +250,6 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildPromoSection() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-      decoration: BoxDecoration(
-        color: AppColors.bgCard,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.borderDefault),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 16),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: AppColors.accentPurple.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: const Icon(Icons.local_offer_outlined, color: AppColors.accentPurple, size: 20),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _promoController,
-              style: AppTextStyles.bodyLarge,
-              decoration: const InputDecoration(
-                hintText: 'Enter promo code',
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                filled: false,
-                contentPadding: EdgeInsets.symmetric(vertical: 14),
-              ),
-              textCapitalization: TextCapitalization.characters,
-            ),
-          ),
-          TextButton(
-            onPressed: _applyPromo,
-            style: TextButton.styleFrom(
-              backgroundColor: AppColors.accentPurple.withValues(alpha: 0.1),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: Text('Apply', style: AppTextStyles.labelLarge.copyWith(color: AppColors.accentPurple)),
-          ),
-          const SizedBox(width: 8),
         ],
       ),
     );
