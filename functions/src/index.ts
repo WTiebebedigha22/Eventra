@@ -47,8 +47,9 @@ export const createTicketCheckout = onCall({ secrets: [paystackSecret, flutterwa
   if (!email) throw new HttpsError("failed-precondition", "An account email is required for checkout.");
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) throw new HttpsError("not-found", "Event not found.");
-  const event = eventSnap.data()!; const unitPrice = event.price;
-  if (typeof unitPrice !== "number" || !Number.isFinite(unitPrice) || unitPrice < 0) throw new HttpsError("failed-precondition", "This event has an invalid ticket price.");
+  const event = eventSnap.data()!; const rawPrice = event.price;
+  const unitPrice = rawPrice == null ? 0 : (typeof rawPrice === "number" ? rawPrice : Number(rawPrice));
+  if (!Number.isFinite(unitPrice) || unitPrice < 0) throw new HttpsError("failed-precondition", "This event has an invalid ticket price.");
   if (event.status === "cancelled" || event.status === "draft") throw new HttpsError("failed-precondition", "This event is not available for booking.");
   if (unitPrice === 0) {
     const bookingRef = db.collection("bookings").doc();
