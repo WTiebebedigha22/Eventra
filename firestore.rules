@@ -38,7 +38,8 @@ service cloud.firestore {
       match /bookings/{bookingId} {
         allow read: if bookingParticipant(resource.data) || isAdmin();
         allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || request.resource.data.customerId == request.auth.uid) && request.resource.data.status == 'pending';
-        allow update, delete: if bookingParticipant(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'notes']);
+        allow update: if bookingParticipant(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'notes']);
+        allow delete: if isAdmin();
       }
     }
     match /bookings/{bookingId} {
