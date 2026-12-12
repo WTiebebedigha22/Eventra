@@ -18,7 +18,7 @@ Configure PAYSTACK_SECRET_KEY, FLUTTERWAVE_SECRET_KEY and FLUTTERWAVE_WEBHOOK_HA
 
 Provider webhooks must verify signatures and independently verify transaction status, reference, amount and currency with the provider. Only the backend may mark a booking paid or mint a ticket.
 
-The existing mobile checkout is still a demo flow and is not wired to a trusted payment backend in this branch. Do not collect live funds until that integration is complete.
+The mobile checkout now calls the trusted createTicketCheckout callable, opens the selected provider checkout and waits for a server-confirmed booking before displaying success. It must still be tested end-to-end against sandbox credentials before any live use.
 
 ## Production blockers
 - Deploy and configure both provider webhooks.
