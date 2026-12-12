@@ -48,8 +48,18 @@ export const createTicketCheckout = onCall({ secrets: [paystackSecret, flutterwa
   const eventSnap = await db.collection("events").doc(eventId).get();
   if (!eventSnap.exists) throw new HttpsError("not-found", "Event not found.");
   const event = eventSnap.data()!; const unitPrice = event.price;
-  if (typeof unitPrice !== "number" || !Number.isFinite(unitPrice) || unitPrice <= 0) throw new HttpsError("failed-precondition", "This event has no valid paid ticket price.");
+  if (typeof unitPrice !== "number" || !Number.isFinite(unitPrice) || unitPrice < 0) throw new HttpsError("failed-precondition", "This event has an invalid ticket price.");
   if (event.status === "cancelled" || event.status === "draft") throw new HttpsError("failed-precondition", "This event is not available for booking.");
+  if (unitPrice === 0) {
+    const bookingRef = db.collection("bookings").doc();
+    const ticketId = "EVT-" + randomUUID();
+    const title = str(event.title) || "Event booking";
+    await db.runTransaction(async (tx) => {
+      tx.create(bookingRef, { userId: request.auth!.uid, customerId: request.auth!.uid, eventId, eventTitle: title, eventDate: event.eventDate ?? event.date ?? null, venue: event.location ?? null, quantity, subtotal: 0, serviceFee: 0, total: 0, currency: "NGN", paymentProvider: "free", paymentStatus: "not_required", status: "confirmed", ticketId, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+      tx.create(db.collection("tickets").doc(ticketId), { ticketId, bookingId: bookingRef.id, eventId, userId: request.auth!.uid, eventTitle: title, quantity, total: 0, currency: "NGN", status: "valid", createdAt: FieldValue.serverTimestamp() });
+    });
+    return { free: true, bookingId: bookingRef.id, ticketId, amount: 0, subtotal: 0, serviceFee: 0, currency: "NGN" };
+  }
   const subtotal = Math.round(unitPrice * quantity * 100) / 100;
   const serviceFee = Math.round(subtotal * 0.05 * 100) / 100;
   const total = Math.round((subtotal + serviceFee) * 100) / 100;
@@ -59,7 +69,7 @@ export const createTicketCheckout = onCall({ secrets: [paystackSecret, flutterwa
   try {
     const checkoutUrl = await providerCheckout(gateway, reference, total, email, bookingRef.id, title);
     await bookingRef.update({ checkoutInitializedAt: FieldValue.serverTimestamp() });
-    return { bookingId: bookingRef.id, reference, checkoutUrl, amount: total, currency: "NGN" };
+    return { free: false, bookingId: bookingRef.id, reference, checkoutUrl, amount: total, subtotal, serviceFee, currency: "NGN" };
   } catch (error) {
     await bookingRef.update({ paymentStatus: "initialization_failed", updatedAt: FieldValue.serverTimestamp() });
     throw error;
