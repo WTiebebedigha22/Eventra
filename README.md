@@ -1,93 +1,36 @@
-[![Flutter CI](https://github.com/WTiebebedigha22/Eventra/actions/workflows/flutter-ci.yml/badge.svg?branch=Main)](https://github.com/WTiebebedigha22/Eventra/actions/workflows/flutter-ci.yml)
+# Eventra
 
-Eventra: Effortless Event Planning & Booking
+**Eventra is an event discovery, ticketing and event-services marketplace in development.**
 
-Eventra is a modern mobile application built with Flutter, designed to seamlessly connect event planners (vendors) with customers looking to organize or book services for their events. We take the complexity out of event management and service procurement, making planning smooth, fast, and transparent.
+The product connects attendees, organizers and event-service vendors. The current repository contains a Flutter application backed by Firebase. It is an active build, not yet a production-certified ticketing or payments platform.
 
-✨ Features
+## Product direction
+- **Discover:** find events and connect with people attending them.
+- **Organize:** publish events, manage ticket inventory and understand sales.
+- **Gate:** validate tickets and manage event admission.
+- **Marketplace:** discover and book event vendors and venues.
+- **Growth:** support promoters, referrals and measurable campaigns.
+- **Platform:** expose integrations, APIs and embeddable ticketing for partners.
 
-🔍 Discover Planners: Easily browse and search for professional event planners and vendors based on location, ratings, and service categories.
+## Current application
+- Flutter / Dart mobile application
+- Firebase Authentication, Cloud Firestore and Firebase Storage
+- Firebase Cloud Messaging and OneSignal
+- Event discovery, social posts, profiles, chat and vendor booking foundations
+- GitHub Actions for Flutter analysis, tests and Android debug builds
 
-💬 Direct Messaging: Instant, in-app chat functionality to communicate directly with planners, backed by a real-time database.
+## Payment and ticket integrity
+The client must never mark a booking as paid or mint a valid ticket. The intended production flow is: authenticated checkout request; server-side event price lookup; pending booking creation; Paystack or Flutterwave checkout; signed webhook and provider-side transaction verification; server-side booking confirmation and ticket issuance; one-time server-side admission redemption.
 
-📅 Booking & Scheduling: Streamlined process for booking services and managing the event schedule with secure transaction handling.
+Never put payment secret keys in Flutter, source control, Remote Config or a public client bundle. Configure them as server-side secrets.
 
-⭐️ Ratings & Reviews: Customers can provide feedback and ratings, helping the community choose reliable planners.
+## Setup
+1. Install Flutter stable and the Dart SDK required by pubspec.yaml.
+2. Configure Firebase for your own project using FlutterFire CLI.
+3. Run flutter pub get, flutter analyze and flutter test.
+4. Run flutter build apk --debug.
 
-🗺️ Geo-Location Services: Integrate external APIs for map visualization, planner location tracking, and distance calculations.
+## Release status
+Eventra is not yet ready to process live payments or operate production admission gates. Provider credentials, webhook deployment, Firebase rules testing, ticket redemption, refund handling, monitoring and end-to-end tests remain release gates. Do not advertise simulated or unverified flows as live payments.
 
-🛠️ Technology Stack & Architecture
-
-Eventra leverages a powerful, scalable, and entirely serverless mobile architecture.
-
-📱 Frontend (Client)
-
-Flutter: The UI toolkit for building natively compiled applications for mobile.
-
-Dart: The fast, object-oriented language that powers Flutter.
-
-☁️ Backend & Services
-
-Firebase Authentication: Handles secure user sign-up and login for both customers and planners.
-
-Firestore: A flexible, scalable, and real-time NoSQL cloud database used for storing event details, user profiles, planner portfolios, and chat messages.
-
-Firebase Storage: Used for storing media assets like planner portfolio images and user profile pictures.
-
-External API Integrations: Utilized for critical functions, including:
-
-Google Maps Platform: For location-based searching and routing.
-
-Payment Gateways (e.g., Stripe/Razorpay SDKs): For secure booking transactions and deposits.
-
-Other Web Services: For specialized features like AI-driven event suggestions or complex data analysis.
-
-💻 Getting Started
-
-This project is a starting point for the Eventra mobile application.
-
-Prerequisites
-
-Flutter SDK: Make sure you have the Flutter SDK installed on your machine.
-
-IDE: An IDE like VS Code or Android Studio with the Flutter and Dart plugins installed.
-
-Firebase Project: You must have an active Firebase project with Firestore, Authentication, and Storage enabled.
-
-Installation and Setup
-
-Clone the repository:
-
-git clone [https://github.com/wtiebebedigha22/eventra.git](https://github.com/wtiebebedigha22/eventra.git)
-
-Navigate to the project directory:
-
-cd eventra
-
-Add Firebase Configuration:
-
-Follow the instructions to add Firebase to your Flutter project (using the flutterfire configure command is recommended).
-
-Ensure your google-services.json (Android) and GoogleService-Info.plist (iOS) files are correctly placed.
-
-Install dependencies:
-
-flutter pub get
-
-Run the app:
-
-flutter run
-
-Note: Ensure you have an active emulator or a physical device connected.
-
-📚 Resources
-
-For help getting started with Flutter development, view the official resources:
-
-Lab: Write your first Flutter app
-
-Cookbook: Useful Flutter samples
-
-Flutter Online Documentation
-
-Happy Event Planning with Eventra!
+See docs/SECURITY_AND_RELEASE.md and docs/PLATFORM_ROADMAP.md.
