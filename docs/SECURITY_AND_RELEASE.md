@@ -22,7 +22,7 @@ The mobile checkout now calls the trusted createTicketCheckout callable, opens t
 
 ## Production blockers
 - Deploy and configure both provider webhooks.
-- Confirm event price, availability, status and currency contract.
+- Confirm event price, availability, status and currency contract. Paid checkout currently reads the numeric event.price field in NGN; free events receive a server-issued ticket.
 - Add inventory reservation and atomic capacity enforcement.
 - Add signed ticket credentials and single-use admission redemption.
 - Implement refunds, disputes, reconciliation and payout ledger.
