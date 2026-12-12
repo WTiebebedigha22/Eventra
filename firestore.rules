@@ -45,7 +45,7 @@ service cloud.firestore {
     match /bookings/{bookingId} {
       allow read: if bookingParticipant(resource.data) || isAdmin();
       allow create: if signedIn() && (request.resource.data.userId == request.auth.uid || request.resource.data.customerId == request.auth.uid) && request.resource.data.status in ['pending', 'requested'];
-      allow update: if bookingParticipant(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'notes']) && request.resource.data.status in ['accepted', 'rejected', 'completed', 'cancelled'];
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'notes']) && ((owns(resource.data.get('customerId', resource.data.get('userId', ''))) && resource.data.status == 'pending' && request.resource.data.status == 'cancelled') || (owns(resource.data.get('vendorId', '')) && ((resource.data.status == 'pending' && request.resource.data.status in ['accepted', 'rejected']) || (resource.data.status == 'accepted' && request.resource.data.status == 'completed'))));
       allow delete: if isAdmin();
     }
     match /vendors/{vendorId} {
