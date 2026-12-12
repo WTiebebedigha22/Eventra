@@ -42,6 +42,8 @@ class PaymentScreen extends StatefulWidget {
 class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProviderStateMixin {
   int _selectedMethod = 0;
   bool _isProcessing = false;
+  double? _checkoutSubtotal;
+  double? _checkoutFee;
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
 
@@ -50,8 +52,9 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
     _PaymentMethod(icon: Icons.account_balance_rounded, label: 'Flutterwave', subtitle: 'Cards and supported local payment methods'),
   ];
 
-  double get _serviceFee => (widget.totalAmount * 0.05);
-  double get _total => widget.totalAmount + _serviceFee;
+  double get _subtotal => _checkoutSubtotal ?? widget.totalAmount;
+  double get _serviceFee => _checkoutFee ?? (widget.totalAmount * 0.05);
+  double get _total => _subtotal + _serviceFee;
   
   final NumberFormat _currencyFormat = NumberFormat.currency(
     symbol: '₦',
@@ -91,6 +94,34 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
       });
       final data = Map<String, dynamic>.from(response.data as Map);
       final bookingId = data['bookingId'] as String;
+      final serverSubtotal = (data['subtotal'] as num?)?.toDouble() ?? 0;
+      final serverFee = (data['serviceFee'] as num?)?.toDouble() ?? 0;
+      if (data['free'] == true) {
+        if (!mounted) return;
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => PaymentSuccessScreen(
+          eventTitle: widget.eventTitle ?? 'Event Booking',
+          seats: widget.seats ?? ['General Admission x${widget.quantity}'],
+          total: 0, ticketId: data['ticketId'] as String,
+          eventDate: widget.eventDate, venue: widget.venue,
+        )));
+        return;
+      }
+      final serverTotal = (data['amount'] as num).toDouble();
+      if ((serverTotal - _total).abs() > 0.01) {
+        setState(() { _checkoutSubtotal = serverSubtotal; _checkoutFee = serverFee; });
+        final accepted = await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('Ticket price updated'),
+            content: Text('The event price has changed. The verified total is ${_currencyFormat.format(serverTotal)}. Continue?'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Review later')),
+              FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Continue')),
+            ],
+          ),
+        );
+        if (accepted != true) return;
+      }
       final checkoutUrl = Uri.parse(data['checkoutUrl'] as String);
       if (!checkoutUrl.hasScheme || checkoutUrl.host.isEmpty) throw StateError('Invalid payment checkout URL.');
       final launched = await launchUrl(checkoutUrl, mode: LaunchMode.externalApplication);
@@ -145,11 +176,13 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
                   children: [
                     _buildOrderSummary(),
                     const SizedBox(height: 20),
-                    Text('Payment Method', style: AppTextStyles.headlineSmall),
-                    const SizedBox(height: 12),
-                    ..._methods.asMap().entries.map((e) => _buildMethodTile(e.key, e.value)),
-                    const SizedBox(height: 20),
-                    _buildSecurityNote(),
+                    if (_total > 0) ...[
+                      Text('Payment Method', style: AppTextStyles.headlineSmall),
+                      const SizedBox(height: 12),
+                      ..._methods.asMap().entries.map((e) => _buildMethodTile(e.key, e.value)),
+                      const SizedBox(height: 20),
+                      _buildSecurityNote(),
+                    ],
                   ],
                 ),
               ),
@@ -229,7 +262,7 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
             ],
           ),
           const Divider(height: 28),
-          _PriceRow(label: 'Subtotal', value: widget.totalAmount),
+          _PriceRow(label: 'Subtotal', value: _subtotal),
           const SizedBox(height: 8),
           _PriceRow(label: 'Service Fee (5%)', value: _serviceFee),
           const Divider(height: 20),
@@ -359,7 +392,7 @@ class _PaymentScreenState extends State<PaymentScreen> with SingleTickerProvider
         ],
       ),
       child: GradientButton(
-        label: _isProcessing ? 'Processing...' : 'Pay ${_currencyFormat.format(_total)}',
+        label: _isProcessing ? 'Processing...' : (_total == 0 ? 'Get Free Ticket' : 'Pay ${_currencyFormat.format(_total)}'),
         onPressed: _isProcessing ? null : _processPayment,
         icon: Icons.lock_rounded,
       ),
