@@ -1,93 +1,78 @@
-[![Flutter CI](https://github.com/WTiebebedigha22/Eventra/actions/workflows/flutter-ci.yml/badge.svg?branch=Main)](https://github.com/WTiebebedigha22/Eventra/actions/workflows/flutter-ci.yml)
+<div align="center">
 
-Eventra: Effortless Event Planning & Booking
+# Eventra
 
-Eventra is a modern mobile application built with Flutter, designed to seamlessly connect event planners (vendors) with customers looking to organize or book services for their events. We take the complexity out of event management and service procurement, making planning smooth, fast, and transparent.
+**Plan better. Coordinate seamlessly. Bring events together.**
 
-✨ Features
+[Repository](https://github.com/WTiebebedigha22/Eventra)
 
-🔍 Discover Planners: Easily browse and search for professional event planners and vendors based on location, ratings, and service categories.
+![Flutter](https://img.shields.io/badge/Flutter-Dart-02569B?style=flat-square&logo=flutter)
+![Firebase](https://img.shields.io/badge/Firebase-Backend%20services-FFCA28?style=flat-square&logo=firebase)
+![Node.js](https://img.shields.io/badge/Node.js-API%20services-339933?style=flat-square&logo=nodedotjs)
 
-💬 Direct Messaging: Instant, in-app chat functionality to communicate directly with planners, backed by a real-time database.
+</div>
 
-📅 Booking & Scheduling: Streamlined process for booking services and managing the event schedule with secure transaction handling.
+## Overview
 
-⭐️ Ratings & Reviews: Customers can provide feedback and ratings, helping the community choose reliable planners.
+Eventra is a mobile event-planning and coordination project developed to improve how people discover, organise and manage events in Benin City. It brings event information and coordination workflows into one application, with room to connect attendees, organisers and service providers.
 
-🗺️ Geo-Location Services: Integrate external APIs for map visualization, planner location tracking, and distance calculations.
+The project is built with Flutter and Dart, with a Node.js/Express API and Firebase services.
 
-🛠️ Technology Stack & Architecture
+## Core technology
 
-Eventra leverages a powerful, scalable, and entirely serverless mobile architecture.
+| Layer | Technology |
+|---|---|
+| Mobile application | Flutter, Dart |
+| API | Node.js, Express |
+| Authentication | Firebase Authentication |
+| Data | Cloud Firestore |
+| Media | Firebase Storage |
+| Notifications | Firebase Cloud Messaging |
 
-📱 Frontend (Client)
+## Getting started
 
-Flutter: The UI toolkit for building natively compiled applications for mobile.
+### Requirements
 
-Dart: The fast, object-oriented language that powers Flutter.
+- Flutter SDK compatible with the project's `pubspec.yaml`
+- Dart SDK bundled with Flutter
+- Android Studio or VS Code with Flutter tooling
+- Access to the Firebase project configuration used by the app
+- Node.js and npm for the API component, where applicable
 
-☁️ Backend & Services
+### Mobile app
 
-Firebase Authentication: Handles secure user sign-up and login for both customers and planners.
-
-Firestore: A flexible, scalable, and real-time NoSQL cloud database used for storing event details, user profiles, planner portfolios, and chat messages.
-
-Firebase Storage: Used for storing media assets like planner portfolio images and user profile pictures.
-
-External API Integrations: Utilized for critical functions, including:
-
-Google Maps Platform: For location-based searching and routing.
-
-Payment Gateways (e.g., Stripe/Razorpay SDKs): For secure booking transactions and deposits.
-
-Other Web Services: For specialized features like AI-driven event suggestions or complex data analysis.
-
-💻 Getting Started
-
-This project is a starting point for the Eventra mobile application.
-
-Prerequisites
-
-Flutter SDK: Make sure you have the Flutter SDK installed on your machine.
-
-IDE: An IDE like VS Code or Android Studio with the Flutter and Dart plugins installed.
-
-Firebase Project: You must have an active Firebase project with Firestore, Authentication, and Storage enabled.
-
-Installation and Setup
-
-Clone the repository:
-
-git clone [https://github.com/wtiebebedigha22/eventra.git](https://github.com/wtiebebedigha22/eventra.git)
-
-Navigate to the project directory:
-
-cd eventra
-
-Add Firebase Configuration:
-
-Follow the instructions to add Firebase to your Flutter project (using the flutterfire configure command is recommended).
-
-Ensure your google-services.json (Android) and GoogleService-Info.plist (iOS) files are correctly placed.
-
-Install dependencies:
-
+```bash
+git clone https://github.com/WTiebebedigha22/Eventra.git
+cd Eventra
 flutter pub get
-
-Run the app:
-
 flutter run
+```
 
-Note: Ensure you have an active emulator or a physical device connected.
+### API
 
-📚 Resources
+The API source and its own setup instructions should be followed from the backend directory. Install dependencies from that directory and configure environment variables locally; never commit credentials or private keys.
 
-For help getting started with Flutter development, view the official resources:
+## Firebase configuration
 
-Lab: Write your first Flutter app
+Configure Firebase for the target platform using the project's Firebase application settings. Keep platform configuration files and secrets out of public commits unless they are explicitly designed to be public. Enable only the Firebase services required by the current implementation.
 
-Cookbook: Useful Flutter samples
+## Quality checks
 
-Flutter Online Documentation
+```bash
+flutter analyze
+flutter test
+```
 
-Happy Event Planning with Eventra!
+Run the checks from the Flutter application directory. Not every workflow may be available on every branch.
+
+## Project context
+
+Eventra was developed as a final-year project focused on mobile application-based event planning and coordination in Benin City. The repository is the source of truth for implemented features; integrations described in proposals or future plans should not be treated as shipped functionality.
+
+## Contributing
+
+Use focused branches, keep changes scoped, and include relevant validation results with pull requests.
+
+## License
+
+See the repository's license file, if present, for reuse and distribution terms.
