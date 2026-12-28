@@ -102,7 +102,7 @@ The manifest declares Flutter test and flutter_lints as development dependencies
 
 ### CI and test evidence status
 
-The workflow definition is verified, but a successful run has not been established by this preparation. A workflow-run lookup for the assessment-document commit returned no run. Because that commit only changes documentation, this does not establish that application CI is broken or that earlier CI runs do not exist. Obtain the latest successful application-code run and retain its run URL, logs, Flutter/Dart versions, test count, analyzer output, and APK artifact metadata.
+The default-branch CI run associated with commit `34249f81e09436234db4b9a022918e76174ef121` failed on 28 Dec 2026: [GitHub Actions run #14](https://github.com/WTiebebedigha22/Eventra/actions/runs/52375685658). The failure is specifically in `flutter analyze`, before the logic-test and Android debug-build steps could run. The log identifies an unresolved `CupertinoPageTransitionsBuilder` symbol in `lib/app/app_theme.dart:217-218`, producing cascading constant-map errors. A corrective import has now been committed separately; its new CI run must pass before the application is described as build-verified.
 
 ### Backend and Firebase evidence gaps
 
@@ -113,7 +113,7 @@ The workflow definition is verified, but a successful run has not been establish
 
 ### Facts still not established
 
-- Exact total commit count, complete first/last commit timestamps, contributor count, and branch/tag inventory.
+- Default-branch GitHub API audit on 28 Dec 2026 returned 102 commits, from 1 Dec 2025 10:37:38 UTC through 28 Dec 2026 20:08:17 UTC; all returned commits are attributed to the `WTiebebedigha22` account. Three branches were visible: `Main`, `ci/add-flutter-validation`, and `feat/eventra-platform-foundation`. Two pull requests were found: #1 closed and #2 open as a draft. No standalone GitHub issues were returned by the issue search. This is a snapshot of default-branch history and visible metadata, not a claim about every remote ref or deleted branch.
 - Exact source-code line count and generated/vendor-code exclusions.
 - Current issue totals, pull-request totals, review submissions/comments, and design-document inventory.
 - Actual deployed API endpoint, backend hosting owner, current uptime, production database configuration, and whether any real users have used the service.
@@ -123,3 +123,15 @@ The workflow definition is verified, but a successful run has not been establish
 - Academic/institutional ownership rules, collaborator contributions, and written licensing authority.
 
 Do not fill these fields with estimates. Export them from GitHub, Firebase/hosting consoles, CI, project records, and rights-holder agreements, then attach dated evidence.
+
+
+## Verified GitHub evidence snapshot — 28 December 2026
+
+- Default branch: `Main`; repository visibility: public; repository size reported by GitHub: 3,738 KB.
+- Default-branch commit page audit: 102 commits; earliest returned commit 1 Dec 2025; latest 28 Dec 2026. All returned commit author accounts are `WTiebebedigha22`.
+- Visible branches: `Main`, `ci/add-flutter-validation`, and `feat/eventra-platform-foundation`.
+- Pull requests: #1 is closed; #2 is an open draft with 24 commits. PR #2 adds backend payment/security foundations and documents unresolved release blockers. It must not be represented as merged or production-ready.
+- No standalone GitHub issues were returned by the repository issue search.
+- CI run #14 failed at Flutter analysis before tests or Android build: https://github.com/WTiebebedigha22/Eventra/actions/runs/52375685658.
+- Root cause in the failing log: `CupertinoPageTransitionsBuilder` was referenced in `lib/app/app_theme.dart` without importing `package:flutter/cupertino.dart`. The three analyzer errors at lines 217–218 are the missing symbol plus cascading const-map diagnostics. A fix has been committed as `179a180a4e43219a71076c784ad3571e9e4d4e46`; do not mark the issue closed until the new CI run passes.
+- PR #2 still documents production blockers: Firestore rules require Firebase Emulator Suite validation; user documents mix public and private fields; public user reads remain a blocker; event inventory reservation is not atomic; QR tickets are not signed/single-use; refunds, disputes, reconciliation, payouts, and sandbox end-to-end payment tests remain outstanding.
