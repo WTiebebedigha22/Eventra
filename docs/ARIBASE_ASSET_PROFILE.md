@@ -145,3 +145,8 @@ The earlier PR validation run #11 passed Flutter analysis and the logic test sui
 ### Owner's statement on academic ownership — 28 December 2026
 
 The project owner has expressly stated that the university and project supervisor have no ownership or licensing rights over Eventra. This is recorded as the owner's representation, not as an independently verified legal finding. The owner should retain any relevant project brief, approval, correspondence, or agreement supporting this position. This statement does not resolve ownership of code or assets contributed by classmates, teammates, contractors, or other third parties; those contributions and their licences must be inventoried before an exclusive or unrestricted licence is offered.
+
+
+### Owner declaration — 28 December 2026
+
+The owner has confirmed that Eventra was developed as a solo project, with no code or asset contributions from classmates or other developers, and has stated that the university and project supervisor have no ownership or licensing rights in the project. This declaration is recorded as owner-provided information for licensing due diligence; it has not been independently adjudicated. The declaration does not transfer or override third-party licences for dependencies, fonts, icons, images, templates, APIs, or other externally sourced materials. Preserve supporting project records and review third-party provenance before granting any licence.
