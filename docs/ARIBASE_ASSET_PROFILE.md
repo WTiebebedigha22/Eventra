@@ -120,7 +120,7 @@ The default-branch CI run associated with commit `34249f81e09436234db4b9a022918e
 - Which notification provider is live (FCM, OneSignal, both, or neither).
 - Full third-party code, UI asset, font, icon, copy, and template provenance.
 - Current clean dependency resolution, analysis, tests, and Android build from the default branch.
-- Academic/institutional ownership rules, collaborator contributions, and written licensing authority.
+- Collaborator contributions, third-party asset provenance, and documentary evidence supporting the owner's licensing authority.
 
 Do not fill these fields with estimates. Export them from GitHub, Firebase/hosting consoles, CI, project records, and rights-holder agreements, then attach dated evidence.
 
@@ -140,3 +140,8 @@ Do not fill these fields with estimates. Export them from GitHub, Firebase/hosti
 ### Android build-system remediation
 
 The earlier PR validation run #11 passed Flutter analysis and the logic test suite and passed the backend TypeScript build, but its Android APK step failed because Gradle 8.14 did not meet the Flutter SDK's minimum Gradle 9.3.1 requirement. The wrapper and plugin versions have been aligned on both the default branch and the open feature branch. Compatibility reference: Android Gradle Plugin 9.1.1 requires Gradle 9.3.1, and Flutter's Android build-tool guidance specifies Java 17 or later. See [Android Gradle Plugin compatibility](https://developer.android.com/build/releases/about-agp) and [Flutter Android build-tool minimums](https://docs.flutter.dev/release/breaking-changes/android-build-tool-minimum-versions). The next CI result remains the acceptance test; no successful post-upgrade build is claimed yet.
+
+
+### Owner's statement on academic ownership — 28 December 2026
+
+The project owner has expressly stated that the university and project supervisor have no ownership or licensing rights over Eventra. This is recorded as the owner's representation, not as an independently verified legal finding. The owner should retain any relevant project brief, approval, correspondence, or agreement supporting this position. This statement does not resolve ownership of code or assets contributed by classmates, teammates, contractors, or other third parties; those contributions and their licences must be inventoried before an exclusive or unrestricted licence is offered.
