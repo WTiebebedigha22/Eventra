@@ -80,3 +80,46 @@ No root `LICENSE` file was found in this review. Do not add a blanket proprietar
 ## Licence negotiation guardrails
 
 No AI-training/evaluation rights are granted by this document. Review the written agreement for permitted uses, derivative/retention rights, sublicensing, exclusivity, duration, territory, withdrawal, security, deletion, indemnities, payment, and audit/reporting. Prefer non-exclusive terms unless a separately negotiated premium justifies exclusivity. Do not approve a licence until the exact asset scope, rights holders, and compensation are confirmed in writing.
+
+
+## Expanded repository inventory — directly inspected files
+
+The following repository files were fetched from the default branch for this preparation:
+
+- `README.md`: describes the Benin City final-year event-planning project, Flutter/Dart mobile client, Node.js/Express API, Firebase services, local setup, API setup pointer, quality-check commands, and project/feature disclosure boundaries.
+- `pubspec.yaml`: package name `ventra`, version `1.0.0+1`, Dart SDK constraint `^3.9.2`, Flutter dependencies and asset declarations.
+- `lib/firebase_options.dart`: generated FlutterFire configuration for project ID `ventra-da88e`, with web, Android, iOS, macOS and Windows client configuration. These are client configuration values, not proof that the Firebase project is owned by the repository owner or that its security rules are safe. Do not copy API-key values into this pack.
+- `test/logic_test.dart`: pure Dart helper tests for booking status transitions, review eligibility, 1–5 star rating validation, stable chat-ID ordering, and geohash encoding. The file comments state that the tests mirror service logic and do not require Firebase. It imports Mockito annotations, but the visible tests do not generate or use mocks.
+- `.gitignore`: ignores common Flutter/Dart build output, caches, Android build outputs, and editor/system files. This is not a historical secret scan.
+- `.github/workflows/flutter-ci.yml`: triggers on pushes and pull requests to `Main`, plus manual dispatch; uses Ubuntu and stable Flutter, installs dependencies, runs analysis with non-fatal warnings/information, runs `flutter test test/logic_test.dart`, and builds an Android debug APK. It grants read-only contents permission and uses concurrency cancellation.
+- `docs/ARIBASE_ASSET_PROFILE.md`: this assessment pack.
+
+### Dependency and implementation profile
+
+The current Flutter manifest declares Firebase Auth/Core/Firestore/Messaging/Storage/App Check, OneSignal, Google Sign-In, Provider, GoRouter, shared_preferences, geolocation/geocoding, image and video handling, QR generation, HTTP, local notifications, and UI/utility packages. This is a direct-manifest inventory only; it is not proof that every declared integration is initialized or actively used. In particular, the README names Firebase Cloud Messaging, while the manifest also declares OneSignal. Establish which notification provider is actually wired into the current app and whether both are required.
+
+The manifest declares Flutter test and flutter_lints as development dependencies. The visible test file is a logic-level suite, not Firebase emulator, API integration, or end-to-end coverage.
+
+### CI and test evidence status
+
+The workflow definition is verified, but a successful run has not been established by this preparation. A workflow-run lookup for the assessment-document commit returned no run. Because that commit only changes documentation, this does not establish that application CI is broken or that earlier CI runs do not exist. Obtain the latest successful application-code run and retain its run URL, logs, Flutter/Dart versions, test count, analyzer output, and APK artifact metadata.
+
+### Backend and Firebase evidence gaps
+
+- The README points to a backend directory and its setup instructions, but the API source files, `package.json`, lockfile, runtime version, route inventory, deployment configuration, and current hosting status were not verified in this review.
+- Firestore and Storage security rules, Firebase App Check enforcement, authentication/authorization rules, API secrets management, and access controls were not inspected.
+- The Firebase project ID in generated client options is visible in the repository. Confirm control/ownership of the Firebase console project, billing, service accounts, and associated cloud resources separately.
+- Do not include service-account JSON, private signing keys, production tokens, private user data, or database exports in an Aribase package.
+
+### Facts still not established
+
+- Exact total commit count, complete first/last commit timestamps, contributor count, and branch/tag inventory.
+- Exact source-code line count and generated/vendor-code exclusions.
+- Current issue totals, pull-request totals, review submissions/comments, and design-document inventory.
+- Actual deployed API endpoint, backend hosting owner, current uptime, production database configuration, and whether any real users have used the service.
+- Which notification provider is live (FCM, OneSignal, both, or neither).
+- Full third-party code, UI asset, font, icon, copy, and template provenance.
+- Current clean dependency resolution, analysis, tests, and Android build from the default branch.
+- Academic/institutional ownership rules, collaborator contributions, and written licensing authority.
+
+Do not fill these fields with estimates. Export them from GitHub, Firebase/hosting consoles, CI, project records, and rights-holder agreements, then attach dated evidence.
